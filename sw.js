@@ -1,9 +1,22 @@
-// Change this version whenever published assets change.
-const CACHE='igra-shell-20261129-v7';
-const FILES=['index.html','style.css','planner.css','planner.js','app.js','data.js','store.js','strategy-data.js','strategy.js','progress.js','mobile.css','pwa.js','manifest.webmanifest','icon.svg'];
-const urls=FILES.map(file=>new URL(file,self.registration.scope).href);
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(urls))));
-// Wait for old tabs to close; never interrupt an editor or touch saved progress.
+const CACHE='igra-shell-20261129-v8';
+const HASHES={"index.html": "d79d05c2a86bda9ffe145a8eb87cac02a63057041d7264c1e25937128fa29927", "style.css": "3185ba54f5843159d131057db7305c300cf23977cbbea7e8e9fb00c210fed1e3", "planner.css": "afdfb0aad16c2a055a2071b0289bf33b66a3656a6ce4314d4db76f622e64cc99", "planner.js": "697842baa11b692b32cdba99281cd542674aa32a817467d1fe6d1db32d73c320", "app.js": "6fa7d551894ea1ce3fcb909cf7fac8586d0101eb96e8cb2210b25dbee975c740", "data.js": "031d806f9736dc9c4a5c59b58ba36bc3f50ff99c91a43f937d7c6547a0d8753a", "store.js": "53a89973955e587f7d2a0e44d49e21e684db9d1b1a668155e825222ad7cab4be", "strategy-data.js": "8c0aded6f3f2e6914a2dfee1a2713c8229c831a53aab645875a3697ab9b74c3b", "strategy.js": "fb7aa8495422ff0478d154e95bd259a807e2aad3ed53f237fd3eaee8868eb303", "progress.js": "74d743d2458397c6fe0874f7866cc332faf88bd26c1fedb6e09c6a11319610db", "mobile.css": "e5ba8984a2d4000e263daceef237a7ec63eaab5499992f4924f4c431f2370c71", "pwa.js": "1fdc8d9eaba4bc80085d48e95372f93037545cadb291969f148d42eaf85ed000", "manifest.webmanifest": "0cfdb477eaf911b8888b65f90357fed9cf6d5c320c6795036840d9b6341652f0", "icon.svg": "4b2f7cd32378878a4a9f5d1bc190b9fb03fe7c2ef17a0d7c602551af9af473f8"};
+const urls=Object.keys(HASHES).map(file=>new URL(file,self.registration.scope).href);
+// Never install a mix of CDN versions or reuse an older HTTP cache entry.
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const responses=await Promise.all(Object.entries(HASHES).map(async([file,hash])=>{
+  const url=new URL(file,self.registration.scope);url.searchParams.set('release',CACHE);
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('Asset fetch failed: '+file);
+  const text=(await response.clone().text()).replace(/\r\n/g,'\n');
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(actual!==hash)throw new Error('Asset version mismatch: '+file);
+  return [new URL(file,self.registration.scope).href,response];
+ }));
+ const cache=await caches.open(CACHE);
+ await Promise.all(responses.map(([url,response])=>cache.put(url,response)));
+})()));
+self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('igra-shell-')&&key!==CACHE)await caches.delete(key);
  await self.clients.claim();

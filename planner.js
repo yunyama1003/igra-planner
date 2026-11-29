@@ -60,7 +60,7 @@ export function planSource(plan){const source=articleSources[plan?.origin];retur
 
 // One-time replacement on first opening a run; later edits and deliberate blanks persist.
 export function applyDefaultSchedule(run){
- if(run.defaultSchedule==='personal-v2')return false;
+ if(run.defaultSchedule==='personal-v3')return false;
  const plans={};
  const templateRun={...run,support:{...run.support,gp2bWeeks:20}};
  for(const stage of ['gp3','gp2a','gp2b','gp1','igp']){
@@ -69,5 +69,5 @@ export function applyDefaultSchedule(run){
  run.plans=plans;
  // Preserve any longer historical run, its records, and its current position.
  run.support.gp2bWeeks=Math.max(20,run.support.gp2bWeeks);
- run.defaultSchedule='personal-v2';return true;
+ run.defaultSchedule='personal-v3';return true;
 }
