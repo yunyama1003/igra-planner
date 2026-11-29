@@ -20,6 +20,13 @@ export function performPlan(run,stage,r,id,override){
 }
 // 開始週数が違う表は切り詰めてコピーしない。原典の未確認週・重複行も空欄で残す。
 export function templateFor(run,stage,remaining,source){
+ if(source==='personal'){
+  if(stage==='gp2b'&&weeksFor(run,stage)!==20)return {actions:[],origin:'personal',note:'修正版は20週開始用です。開始週数を確認してください。'};
+  const overrides={gp3:{15:'WW'},gp2a:{11:'C',10:''},gp2b:{20:'WWW',13:'WW'},gp1:{10:'C',9:'C',8:'C',6:'LLL',5:'LL',4:'LLL'}};
+  const code=overrides[stage]?.[remaining]??(daiChart[stage][remaining]?.ambiguous?'':daiChart[stage][remaining]?.code??'');
+  const types={W:'work',L:'lesson',C:'contest',F:'final'};
+  return {actions:[...code].map(c=>({id:uid(),type:types[c],attribute:'',paid:c==='W',note:''})),origin:'personal',note:stage==='gp2b'&&remaining===5?'原典の記述が未確定のため未設定です。':'DAI氏のチャートを基に、ユーザー指定で修正した予定です。'};
+ }
  let chosen=source;
  if(source==='integrated')chosen=stage==='gp2b'?(weeksFor(run,stage)===19?'dai':weeksFor(run,stage)===16?'kate':null):'dai';
  const expected=chosen==='dai'?19:16;
@@ -49,4 +56,14 @@ export function medalSummary(run){
  const prior=run.support.payment.baseCount;const count=recorded+separate+(prior??0);
  return {count,medals:count*3,priorUnknown:prior===null,recorded,planned:Object.values(run.plans).flatMap(p=>p.actions).filter(a=>a.type==='work'&&a.paid).length};
 }
-export function planSource(plan){const source=articleSources[plan?.origin];return source?{label:source.name,url:source.url}:{label:plan?.origin==='legacy'?'以前のv2チャート':'自分で作成',url:null};}
+export function planSource(plan){const source=articleSources[plan?.origin];return source?{label:source.name,url:source.url}:{label:plan?.origin==='personal'?'自分用の修正版（DAI氏ベース）':plan?.origin==='legacy'?'以前のv2チャート':'自分で作成',url:null};}
+
+// Apply once per run: explicit empty plans and existing records stay untouched.
+export function applyDefaultSchedule(run){
+ if(run.defaultSchedule==='personal-v1')return false;
+ for(const stage of ['gp3','gp2a','gp2b','gp1','igp']){
+  if(stage==='gp2b'&&weeksFor(run,stage)!==20)continue;
+  createSchedule(run,stage,'personal');
+ }
+ run.defaultSchedule='personal-v1';return true;
+}
