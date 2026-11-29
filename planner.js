@@ -7,7 +7,7 @@ export function planAt(run,stage,remaining){return run.plans[recordKey(stage,rem
 export function ensurePlan(run,stage,remaining){const key=recordKey(stage,remaining);return run.plans[key]??=( {actions:[],origin:'手動',note:''} );}
 export function actionValue(value,{plan=false}={}){
  const {type,attribute='',paid=false,note=''}=value;
- if(!Object.hasOwn(actionTypes,type)||!(attributes[type].includes(attribute)||(plan&&attribute===''))||typeof paid!=='boolean'||(paid&&type!=='work')||typeof note!=='string')throw new Error('行動・属性を確認してください');
+ if(!Object.hasOwn(actionTypes,type)||!(attributes[type].includes(attribute)||(['work','lesson'].includes(type)&&attribute===''))||typeof paid!=='boolean'||(paid&&type!=='work')||typeof note!=='string')throw new Error('行動・属性を確認してください');
  if(type==='memo'&&!note.trim())throw new Error('自由メモを入力してください');
  return {type,attribute,paid,note:note.trim()};
 }

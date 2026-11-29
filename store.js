@@ -37,7 +37,7 @@ export function initialState(){const run=newRun(1);return {version:3,activeRun:r
 export function activeRun(state){return state.runs.find(r=>r.id===state.activeRun);}
 export function recordKey(stage,remaining){checkAnyPosition(stage,remaining);return `${stage}:${remaining}`;}
 export function recordsAt(run,stage,remaining){return run.records[recordKey(stage,remaining)]||[];}
-export function validateAction(type,attribute){if(!actionTypes[type]||!attributes[type].includes(attribute))throw new Error('行動・属性の組み合わせが不正です');}
+export function validateAction(type,attribute){if(!Object.hasOwn(actionTypes,type)||!(attributes[type].includes(attribute)||(['work','lesson'].includes(type)&&attribute==='')))throw new Error('行動・属性の組み合わせが不正です');}
 export function appendAction(run,stage,remaining,type,attribute){validateAction(type,attribute);const key=recordKey(stage,remaining);const item={id:uid(),type,attribute};run.records[key]=[...(run.records[key]||[]),item];return item;}
 export function editAction(run,stage,remaining,id,type,attribute){validateAction(type,attribute);const item=recordsAt(run,stage,remaining).find(a=>a.id===id);if(!item)throw new Error('記録がありません');Object.assign(item,{type,attribute});}
 export function deleteAction(run,stage,remaining,id){const key=recordKey(stage,remaining);const list=recordsAt(run,stage,remaining).filter(a=>a.id!==id);if(list.length)run.records[key]=list;else delete run.records[key];}
