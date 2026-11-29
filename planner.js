@@ -58,12 +58,16 @@ export function medalSummary(run){
 }
 export function planSource(plan){const source=articleSources[plan?.origin];return source?{label:source.name,url:source.url}:{label:plan?.origin==='personal'?'自分用の修正版（DAI氏ベース）':plan?.origin==='legacy'?'以前のv2チャート':'自分で作成',url:null};}
 
-// Apply once per run: explicit empty plans and existing records stay untouched.
+// One-time replacement on first opening a run; later edits and deliberate blanks persist.
 export function applyDefaultSchedule(run){
- if(run.defaultSchedule==='personal-v1')return false;
+ if(run.defaultSchedule==='personal-v2')return false;
+ const plans={};
+ const templateRun={...run,support:{...run.support,gp2bWeeks:20}};
  for(const stage of ['gp3','gp2a','gp2b','gp1','igp']){
-  if(stage==='gp2b'&&weeksFor(run,stage)!==20)continue;
-  createSchedule(run,stage,'personal');
+  for(let n=weeksFor(templateRun,stage);n>=1;n--)plans[recordKey(stage,n)]=templateFor(templateRun,stage,n,'personal');
  }
- run.defaultSchedule='personal-v1';return true;
+ run.plans=plans;
+ // Preserve any longer historical run, its records, and its current position.
+ run.support.gp2bWeeks=Math.max(20,run.support.gp2bWeeks);
+ run.defaultSchedule='personal-v2';return true;
 }
