@@ -22,7 +22,7 @@ export function performPlan(run,stage,r,id,override){
 export function templateFor(run,stage,remaining,source){
  if(source==='personal'){
   if(stage==='gp2b'&&weeksFor(run,stage)!==20)return {actions:[],origin:'personal',note:'修正版は20週開始用です。開始週数を確認してください。'};
-  const overrides={gp3:{15:'WW'},gp2a:{11:'C',10:''},gp2b:{20:'WWW',13:'WW'},gp1:{10:'C',9:'C',8:'C',6:'LLL',5:'LL',4:'LLL'}};
+  const overrides={gp3:{15:'WW'},gp2a:{11:'C',10:''},gp2b:{20:'WWW',13:'WW'},gp1:{10:'C',9:'C',8:'C',6:'LLL',5:'LL',4:'LLL'},igp:{5:'F',4:''}};
   const code=overrides[stage]?.[remaining]??(daiChart[stage][remaining]?.ambiguous?'':daiChart[stage][remaining]?.code??'');
   const types={W:'work',L:'lesson',C:'contest',F:'final'};
   return {actions:[...code].map(c=>({id:uid(),type:types[c],attribute:'',paid:c==='W',note:''})),origin:'personal',note:stage==='gp2b'&&remaining===5?'原典の記述が未確定のため未設定です。':'DAI氏のチャートを基に、ユーザー指定で修正した予定です。'};
