@@ -22,10 +22,10 @@ export function performPlan(run,stage,r,id,override){
 export function templateFor(run,stage,remaining,source){
  if(source==='personal'){
   if(stage==='gp2b'&&weeksFor(run,stage)!==20)return {actions:[],origin:'personal',note:'修正版は20週開始用です。開始週数を確認してください。'};
-  const overrides={gp3:{15:'WW'},gp2a:{11:'C',10:''},gp2b:{20:'WWW',13:'WW'},gp1:{10:'C',9:'C',8:'C',6:'LLL',5:'LL',4:'LLL'},igp:{5:'F',4:''}};
+  const overrides={gp3:{15:'WW'},gp2a:{11:'C',10:''},gp2b:{20:'WWW',13:'WW',10:'LLL',9:'LL',8:'C',7:'C',6:'C',5:'C',4:'F'},gp1:{10:'C',9:'C',8:'C',6:'LLL',5:'LL',4:'LLL'},igp:{5:'F',4:''}};
   const code=overrides[stage]?.[remaining]??(daiChart[stage][remaining]?.ambiguous?'':daiChart[stage][remaining]?.code??'');
   const types={W:'work',L:'lesson',C:'contest',F:'final'};
-  return {actions:[...code].map(c=>({id:uid(),type:types[c],attribute:'',paid:c==='W',note:''})),origin:'personal',note:stage==='gp2b'&&remaining===5?'原典の記述が未確定のため未設定です。':'DAI氏のチャートを基に、ユーザー指定で修正した予定です。'};
+  return {actions:[...code].map(c=>({id:uid(),type:types[c],attribute:'',paid:c==='W',note:''})),origin:'personal',note:'DAI氏のチャートを基に、ユーザー指定で修正した予定です。'};
  }
  let chosen=source;
  if(source==='integrated')chosen=stage==='gp2b'?(weeksFor(run,stage)===19?'dai':weeksFor(run,stage)===16?'kate':null):'dai';
@@ -60,7 +60,12 @@ export function planSource(plan){const source=articleSources[plan?.origin];retur
 
 // One-time replacement on first opening a run; later edits and deliberate blanks persist.
 export function applyDefaultSchedule(run){
- if(run.defaultSchedule==='personal-v3')return false;
+ if(run.defaultSchedule==='personal-v4')return false;
+ if(run.defaultSchedule==='personal-v3'){
+  const templateRun={...run,support:{...run.support,gp2bWeeks:20}};
+  for(const n of [10,9,8,7,6,5,4])run.plans[recordKey('gp2b',n)]=templateFor(templateRun,'gp2b',n,'personal');
+  run.defaultSchedule='personal-v4';return true;
+ }
  const plans={};
  const templateRun={...run,support:{...run.support,gp2bWeeks:20}};
  for(const stage of ['gp3','gp2a','gp2b','gp1','igp']){
@@ -69,5 +74,5 @@ export function applyDefaultSchedule(run){
  run.plans=plans;
  // Preserve any longer historical run, its records, and its current position.
  run.support.gp2bWeeks=Math.max(20,run.support.gp2bWeeks);
- run.defaultSchedule='personal-v3';return true;
+ run.defaultSchedule='personal-v4';return true;
 }
