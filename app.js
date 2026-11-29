@@ -23,6 +23,7 @@ function render(){
  $('position-label').textContent=`${stageOf(p.stage).name} · ${p.stage==='gp2b'?'後半':''}${playedWeek(r,p.stage,p.remaining)}週目`;$('total-label').textContent=`全${total}週 / あと${p.remaining}週`;
  const list=plans?.actions??[],done=list.filter(a=>actual.some(b=>b.planId===a.id)).length;
  $('week-summary').textContent=`予定 ${list.length}件（実施済み ${done}件） ／ 実績 ${actual.length}件`;
+ $('gp1-goal').hidden=p.stage!=='gp1';
  $('previous-week').disabled=p.remaining===total;$('next-week').disabled=p.remaining===1;$('transition-open').disabled=p.stage==='igp';$('gp2-weeks-edit').hidden=p.stage!=='gp2b';
  $('clear-plans').textContent=`${stageOf(p.stage).name}の予定を空にする`;
  $('plan-count').textContent=`${list.length}件`;$('action-count').textContent=`${actual.length}件`;
